@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☀ Solar Collapse — Dev Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --sun: #FF6B1A;
+    --sun-hot: #FFB347;
+    --sun-dim: #C44B00;
+    --void: #0A0804;
+    --ash: #1A1510;
+    --cinder: #2A2018;
+    --dust: #3D3025;
+    --ember: #5C3D1E;
+    --sand: #A07850;
+    --parchment: #D4B896;
+    --safe: #4ADE80;
+    --danger: #EF4444;
+    --blue-cold: #38BDF8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--void);
+    color: var(--parchment);
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* Sun glow top */
+  .sun-glow {
+    position: fixed;
+    top: -300px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 600px;
+    background: radial-gradient(ellipse at center top, rgba(255,107,26,0.15) 0%, rgba(255,107,26,0.05) 40%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulse-glow 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid rgba(255,107,26,0.2);
+    overflow: hidden;
+  }
+
+  .header-scanlines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(255,107,26,0.015) 2px,
+      rgba(255,107,26,0.015) 4px
+    );
+    pointer-events: none;
+  }
+
+  .sun-icon {
+    font-size: 3rem;
+    display: block;
+    animation: sun-rotate 20s linear infinite;
+    filter: drop-shadow(0 0 20px var(--sun));
+  }
+
+  @keyframes sun-rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .title-main {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(3rem, 8vw, 6rem);
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+    color: var(--sun);
+    text-shadow: 0 0 60px rgba(255,107,26,0.5), 0 0 120px rgba(255,107,26,0.2);
+  }
+
+  .title-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--sand);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--sand);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .stat-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--sun-hot);
+  }
+
+  /* Score badges */
+  .score-grid {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .score-badge {
+    background: rgba(255,107,26,0.08);
+    border: 1px solid rgba(255,107,26,0.2);
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--parchment);
+  }
+
+  .score-badge span {
+    color: var(--sun);
+    font-weight: bold;
+  }
+
+  /* Nav tabs */
+  .phase-nav {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid rgba(255,107,26,0.2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,8,4,0.95);
+    backdrop-filter: blur(10px);
+  }
+
+  .phase-nav::-webkit-scrollbar { display: none; }
+
+  .phase-tab {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 16px 28px;
+    cursor: pointer;
+    color: var(--sand);
+    border: none;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    position: relative;
+  }
+
+  .phase-tab:hover {
+    color: var(--parchment);
+    background: rgba(255,107,26,0.05);
+  }
+
+  .phase-tab.active {
+    color: var(--sun);
+    border-bottom-color: var(--sun);
+    background: rgba(255,107,26,0.08);
+  }
+
+  .phase-tab .tab-badge {
+    display: inline-block;
+    background: var(--sun-dim);
+    color: #fff;
+    font-size: 0.6rem;
+    padding: 1px 5px;
+    border-radius: 2px;
+    margin-left: 6px;
+    vertical-align: middle;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .phase-tab.active .tab-badge {
+    background: var(--sun);
+  }
+
+  /* Phase sections */
+  .phase-section {
+    display: none;
+    padding: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    animation: fade-in 0.3s ease;
+  }
+
+  .phase-section.active {
+    display: block;
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255,107,26,0.15);
+  }
+
+  .phase-icon {
+    font-size: 2.5rem;
+    flex-shrink: 0;
+  }
+
+  .phase-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 2.5rem;
+    color: var(--sun);
+    line-height: 1;
+  }
+
+  .phase-desc {
+    font-size: 0.9rem;
+    color: var(--sand);
+    margin-top: 6px;
+    max-width: 600px;
+  }
+
+  .phase-meta {
+    margin-left: auto;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .phase-time {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--sun-hot);
+    background: rgba(255,107,26,0.1);
+    border: 1px solid rgba(255,107,26,0.3);
+    padding: 4px 12px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  /* Task cards grid */
+  .tasks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+
+  /* Task card */
+  .task-card {
+    background: var(--ash);
+    border: 1px solid rgba(255,107,26,0.15);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .task-card:hover {
+    border-color: rgba(255,107,26,0.35);
+  }
+
+  .task-card.priority-critical {
+    border-left: 3px solid var(--danger);
+  }
+
+  .task-card.priority-high {
+    border-left: 3px solid var(--sun);
+  }
+
+  .task-card.priority-medium {
+    border-left: 3px solid var(--sun-hot);
+  }
+
+  .task-card.priority-low {
+    border-left: 3px solid var(--sand);
+  }
+
+  .task-card.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .task-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+
+  .task-header:hover {
+    background: rgba(255,107,26,0.05);
+  }
+
+  .task-icon-wrap {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,107,26,0.08);
+    border-radius: 4px;
+  }
+
+  .task-title-group {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .task-category {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--sand);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .task-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--parchment);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .task-expand-icon {
+    font-size: 0.75rem;
+    color: var(--sand);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .task-card.expanded .task-expand-icon {
+    transform: rotate(180deg);
+  }
+
+  .task-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 0 20px 12px;
+  }
+
+  .badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    padding: 2px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .badge-crit { background: rgba(239,68,68,0.15); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.3); }
+  .badge-high { background: rgba(255,107,26,0.15); color: var(--sun-hot); border: 1px solid rgba(255,107,26,0.3); }
+  .badge-med { background: rgba(160,120,80,0.15); color: var(--parchment); border: 1px solid rgba(160,120,80,0.3); }
+  .badge-tbd { background: rgba(56,189,248,0.1); color: #7DD3FC; border: 1px solid rgba(56,189,248,0.2); }
+  .badge-done { background: rgba(74,222,128,0.1); color: #86EFAC; border: 1px solid rgba(74,222,128,0.2); }
+  .badge-scope { background: rgba(255,179,71,0.1); color: #FDE68A; border: 1px solid rgba(255,179,71,0.2); }
+
+  /* Task body */
+  .task-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid rgba(255,107,26,0.1);
+  }
+
+  .task-card.expanded .task-body {
+    display: block;
+    animation: body-reveal 0.2s ease;
+  }
+
+  @keyframes body-reveal {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .task-summary {
+    font-size: 0.85rem;
+    color: var(--sand);
+    margin-top: 14px;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .checklist-section-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--sun-dim);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255,107,26,0.1);
+  }
+
+  .checklist li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 0.83rem;
+    color: var(--parchment);
+    padding: 5px 0;
+  }
+
+  .checklist li::before {
+    content: '▸';
+    color: var(--sun-dim);
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 0.7rem;
+  }
+
+  .checklist li.tbd {
+    color: var(--sand);
+    font-style: italic;
+  }
+
+  .checklist li.tbd::before {
+    content: '?';
+    color: var(--blue-cold);
+    font-family: 'Share Tech Mono', monospace;
+    font-style: normal;
+  }
+
+  .checklist li.sub {
+    margin-left: 16px;
+    color: var(--sand);
+    font-size: 0.78rem;
+  }
+
+  .checklist li.sub::before {
+    content: '·';
+    color: var(--dust);
+  }
+
+  /* Warning box */
+  .tbd-box {
+    background: rgba(56,189,248,0.05);
+    border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 3px;
+    padding: 10px 14px;
+    margin-top: 14px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: #7DD3FC;
+    line-height: 1.6;
+  }
+
+  .tbd-box::before {
+    content: '⚠ TBD: ';
+    color: var(--blue-cold);
+    font-weight: bold;
+  }
+
+  .note-box {
+    background: rgba(255,107,26,0.05);
+    border: 1px solid rgba(255,107,26,0.15);
+    border-radius: 3px;
+    padding: 10px 14px;
+    margin-top: 14px;
+    font-size: 0.8rem;
+    color: var(--sand);
+    line-height: 1.6;
+  }
+
+  /* Section dividers */
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--sand);
+    margin: 32px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,107,26,0.15);
+  }
+
+  /* Big summary card */
+  .summary-card {
+    background: var(--ash);
+    border: 1px solid rgba(255,107,26,0.25);
+    border-radius: 6px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .summary-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 200px; height: 200px;
+    background: radial-gradient(ellipse at top right, rgba(255,107,26,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .summary-card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--sun-hot);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* Finals grid */
+  .finals-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .final-card {
+    background: var(--cinder);
+    border-radius: 4px;
+    padding: 16px;
+    border: 1px solid rgba(255,107,26,0.1);
+  }
+
+  .final-icon { font-size: 1.8rem; margin-bottom: 6px; }
+  .final-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--parchment);
+  }
+
+  .final-desc {
+    font-size: 0.78rem;
+    color: var(--sand);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  /* Zone grid */
+  .zone-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .zone-card {
+    background: var(--cinder);
+    border-radius: 4px;
+    padding: 14px 16px;
+    border: 1px solid rgba(255,107,26,0.1);
+  }
+
+  .zone-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+
+  .zone-1 .zone-name { color: var(--safe); }
+  .zone-2 .zone-name { color: var(--sun-hot); }
+  .zone-3 .zone-name { color: var(--danger); }
+
+  .zone-stat {
+    font-size: 0.75rem;
+    color: var(--sand);
+    margin-top: 2px;
+  }
+
+  .zone-stat strong {
+    color: var(--parchment);
+  }
+
+  /* Tier table */
+  .tier-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    margin-top: 8px;
+  }
+
+  .tier-table th {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sand);
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,107,26,0.2);
+    background: rgba(255,107,26,0.04);
+  }
+
+  .tier-table td {
+    padding: 7px 12px;
+    border-bottom: 1px solid rgba(255,107,26,0.07);
+    color: var(--parchment);
+    vertical-align: middle;
+  }
+
+  .tier-table tr:hover td {
+    background: rgba(255,107,26,0.03);
+  }
+
+  .tier-start td:first-child { border-left: 2px solid var(--sun); }
+  .tier-1 td:first-child { border-left: 2px solid var(--sun-hot); }
+  .tier-2 td:first-child { border-left: 2px solid var(--sand); }
+  .tier-3 td:first-child { border-left: 2px solid var(--blue-cold); }
+  .tier-robux td:first-child { border-left: 2px solid #FFD700; }
+
+  .gen-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--safe);
+    box-shadow: 0 0 4px var(--safe);
+  }
+
+  .gen-dot.no { background: var(--dust); box-shadow: none; }
+
+  /* Footer */
+  footer {
+    padding: 32px 40px;
+    border-top: 1px solid rgba(255,107,26,0.1);
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--dust);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--ember); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--sun-dim); }
+
+  @media (max-width: 768px) {
+    header { padding: 40px 20px 30px; }
+    .phase-section { padding: 24px 16px; }
+    .tasks-grid { grid-template-columns: 1fr; }
+    .finals-grid, .zone-grid { grid-template-columns: 1fr; }
+    .phase-header { flex-direction: column; }
+    .phase-meta { margin-left: 0; text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sun-glow"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-scanlines"></div>
+  <div style="display:flex; align-items:flex-start; gap:24px; flex-wrap:wrap;">
+    <div>
+      <span class="sun-icon">☀</span>
+      <div class="title-main">SOLAR<br>COLLAPSE</div>
+      <div class="title-sub">Game Design Document · Dev Roadmap · v1.2 · Aprile 2026</div>
+    </div>
+    <div style="margin-left:auto; padding-top:12px;">
+      <div style="font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:var(--sand); letter-spacing:0.2em; text-transform:uppercase; margin-bottom:8px;">SCORECARD</div>
+      <div class="score-grid">
+        <div class="score-badge">Concetto <span>9.0</span></div>
+        <div class="score-badge">Game Loop <span>8.5</span></div>
+        <div class="score-badge">Fattibilità <span>8.0</span></div>
+        <div class="score-badge">Monetizzazione <span>8.0</span></div>
+        <div class="score-badge">Retention <span>8.0</span></div>
+        <div class="score-badge">Hook 60sec <span>9.0</span></div>
+        <div class="score-badge">Layer Sociale <span>9.0</span></div>
+        <div class="score-badge">Viralità <span>7.5</span></div>
+      </div>
+      <div style="margin-top:10px; font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.8rem; color:var(--sun);">⭐ 8.3 / 10 — <span style="color:var(--parchment); font-weight:400; font-size:1rem;">Ship it.</span></div>
+    </div>
+  </div>
+
+  <div class="stats-bar" style="margin-top:24px;">
+    <div class="stat"><div class="stat-label">Piattaforma</div><div class="stat-value">Roblox</div></div>
+    <div class="stat"><div class="stat-label">Team</div><div class="stat-value">2 Script · 1 Builder · 1 3D/GUI</div></div>
+    <div class="stat"><div class="stat-label">Target età</div><div class="stat-value">10–16 anni</div></div>
+    <div class="stat"><div class="stat-label">MVP deadline</div><div class="stat-value">30–45 giorni</div></div>
+    <div class="stat"><div class="stat-label">Max stanze/run</div><div class="stat-value">16–20</div></div>
+    <div class="stat"><div class="stat-label">Struttura</div><div class="stat-value">Roguelite · 1–5 giocatori</div></div>
+  </div>
+</header>
+
+<!-- NAVIGATION -->
+<nav class="phase-nav" id="phaseNav">
+  <button class="phase-tab active" data-tab="overview">📋 Overview</button>
+  <button class="phase-tab" data-tab="mvp">🚀 MVP <span class="tab-badge">30–45g</span></button>
+  <button class="phase-tab" data-tab="v1">⚡ V1.0 <span class="tab-badge">Post-MVP</span></button>
+  <button class="phase-tab" data-tab="update1">🕳 Update 1 <span class="tab-badge">Mese 2</span></button>
+  <button class="phase-tab" data-tab="update2">🌞 Update 2 <span class="tab-badge">Mese 3</span></button>
+  <button class="phase-tab" data-tab="update3">🏗 Update 3 <span class="tab-badge">Mese 4</span></button>
+  <button class="phase-tab" data-tab="update4">👾 Update 4+ <span class="tab-badge">Post</span></button>
+  <button class="phase-tab" data-tab="tbd">⚠ TBD</button>
+</nav>
+
+<!-- ===================== OVERVIEW ===================== -->
+<section class="phase-section active" id="tab-overview">
+  <div class="phase-header">
+    <div class="phase-icon">📋</div>
+    <div>
+      <div class="phase-title">OVERVIEW PROGETTO</div>
+      <div class="phase-desc">Sopravvivi al sole che sta esplodendo cercando ombra, risorse e costruendo un bunker sotterraneo — fino a fuggire dal pianeta o morire provandoci.</div>
+    </div>
+  </div>
+
+  <!-- Concept -->
+  <div class="summary-card">
+    <h3>🎮 Core Game Loop</h3>
+    <div style="font-size:0.88rem; color:var(--parchment); line-height:1.8;">
+      <span style="color:var(--sun);">Raccogli risorse nell'ombra</span> →
+      <span style="color:var(--sun-hot);">Crafta oggetti / potenzia bunker</span> →
+      <span style="color:var(--parchment);">Sopravvivi alla notte</span> →
+      <span style="color:var(--danger);">Il sole peggiora</span> →
+      <span style="color:var(--sand);">Costruisci ombre artificiali</span> →
+      <span style="color:var(--blue-cold);">Esplora zone avanzate</span> →
+      <span style="color:var(--safe);">Costruisci il razzo → Fine run</span>
+    </div>
+    <div style="margin-top:16px; font-size:0.82rem; color:var(--sand);">
+      Durata run: <strong style="color:var(--parchment);">30 giorni in-game</strong> · 8 min reali/giorno · ~4 ore totali se si arriva all'esplosione del sole.<br>
+      Giorno: <strong style="color:var(--sun);">5.5 min</strong> (calore solare, raccolta all'ombra) · Notte: <strong style="color:var(--blue-cold);">2.5 min</strong> (mob, suolo caldo in Zona 2/3)
+    </div>
+  </div>
+
+  <!-- I Tre Finali -->
+  <div class="section-label">I Tre Finali</div>
+  <div class="finals-grid">
+    <div class="final-card">
+      <div class="final-icon">🚀</div>
+      <div class="final-title">VITTORIA ANTICIPATA</div>
+      <div class="final-desc">Completa la navicella prima del giorno 30 → fuga dalla Terra. Leaderboard giorni impiegati. Incentivo competitivo al replay.</div>
+    </div>
+    <div class="final-card">
+      <div class="final-icon">🌋</div>
+      <div class="final-title">AFTERMATH MODE</div>
+      <div class="final-desc">Arrivi al giorno 30 senza razzo. Il sole esplode (cinematica). Sopravvivi solo con le risorse del bunker — loop infinito.</div>
+    </div>
+    <div class="final-card">
+      <div class="final-icon">💀</div>
+      <div class="final-title">MORTE</div>
+      <div class="final-desc">Game over. Conservi gli oggetti nella cassa persistente. Puoi ricominciare o pagare il Revive (9 → 19 → 39 Robux).</div>
+    </div>
+  </div>
+
+  <!-- Zone -->
+  <div class="section-label">Mappa & Zone (4000×4000 studs)</div>
+  <div class="zone-grid">
+    <div class="zone-card zone-1">
+      <div class="zone-name">Zona 1 — Foresta</div>
+      <div class="zone-stat">Giorni: <strong>1–7</strong></div>
+      <div class="zone-stat">Ombra: <strong>Quasi piena</strong></div>
+      <div class="zone-stat">Notte: <strong>Suolo normale</strong></div>
+      <div class="zone-stat">Risorse: <strong>Legna, sassi, cibo, acqua</strong></div>
+      <div class="zone-stat">POI: <strong>11 totali</strong> (2 grandi, 4 medi, 5 piccoli)</div>
+    </div>
+    <div class="zone-card zone-2">
+      <div class="zone-name">Zona 2 — Rovine Urbane</div>
+      <div class="zone-stat">Giorni: <strong>3–15</strong></div>
+      <div class="zone-stat">Ombra: <strong>Parziale</strong></div>
+      <div class="zone-stat">Notte: <strong>Suolo caldo lento</strong></div>
+      <div class="zone-stat">Risorse: <strong>Metallo, elettronica, carburante</strong></div>
+      <div class="zone-stat">POI: <strong>12 totali</strong> (3 grandi, 5 medi, 4 piccoli)</div>
+    </div>
+    <div class="zone-card zone-3">
+      <div class="zone-name">Zona 3 — Wasteland</div>
+      <div class="zone-stat">Giorni: <strong>10–30</strong></div>
+      <div class="zone-stat">Ombra: <strong>Quasi zero</strong></div>
+      <div class="zone-stat">Notte: <strong>Suolo MOLTO caldo — letale</strong></div>
+      <div class="zone-stat">Risorse: <strong>Titanio, Polvere Solare, Ossidiana</strong></div>
+      <div class="zone-stat">POI: <strong>12 totali</strong> (3 grandi, 5 medi, 4 piccoli)</div>
+    </div>
+  </div>
+
+  <!-- Bunker Tier Table -->
+  <div class="section-label">Stanze Bunker — Tutti i Tier</div>
+  <div class="summary-card">
+    <table class="tier-table">
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th>Stanza</th>
+          <th>Limite</th>
+          <th>Completamento</th>
+          <th>Generatore</th>
+          <th>Funzione</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="tier-start"><td><span class="badge badge-done">Start</span></td><td>Stanza Principale</td><td>1</td><td>—</td><td><div class="gen-dot no"></div></td><td>Crafting Table + Cassa del Bunker</td></tr>
+        <tr class="tier-1"><td><span class="badge badge-high">Tier 1</span></td><td>Stanza Vuota</td><td>∞</td><td>Istantaneo</td><td><div class="gen-dot no"></div></td><td>Spazio libero / buffer layout</td></tr>
+        <tr class="tier-1"><td><span class="badge badge-high">Tier 1</span></td><td>Magazzino</td><td>∞</td><td>Istantaneo</td><td><div class="gen-dot no"></div></td><td>Aggiunge slot alla Cassa del Bunker</td></tr>
+        <tr class="tier-1"><td><span class="badge badge-high">Tier 1</span></td><td>Armeria</td><td>1</td><td>Timer</td><td><div class="gen-dot no"></div></td><td>Crafting armi avanzate e munizioni</td></tr>
+        <tr class="tier-2"><td><span class="badge badge-med">Tier 2</span></td><td>Generatore</td><td>1 (upgr.)</td><td>Timer</td><td>—</td><td>Alimenta stanze avanzate</td></tr>
+        <tr class="tier-2"><td><span class="badge badge-med">Tier 2</span></td><td>Serra Naturale</td><td>∞</td><td>Timer</td><td><div class="gen-dot"></div></td><td>Produce legna auto · forte impatto estetico</td></tr>
+        <tr class="tier-2"><td><span class="badge badge-med">Tier 2</span></td><td>Coltivazioni</td><td>1</td><td>Timer</td><td><div class="gen-dot"></div></td><td>Produzione cibo (pianta e raccogli)</td></tr>
+        <tr class="tier-2"><td><span class="badge badge-med">Tier 2</span></td><td>Acquario</td><td>∞</td><td>Timer</td><td><div class="gen-dot"></div></td><td>Decorativo + acqua potabile passiva</td></tr>
+        <tr class="tier-2"><td><span class="badge badge-med">Tier 2</span></td><td>Infermeria</td><td>1</td><td>Timer</td><td><div class="gen-dot no"></div></td><td>Crafting oggetti curativi avanzati</td></tr>
+        <tr class="tier-2"><td><span class="badge badge-med">Tier 2</span></td><td>Sala Relax</td><td>Max 3</td><td>Istantaneo</td><td><div class="gen-dot no"></div></td><td>Bonus morale co-op · estetica</td></tr>
+        <tr class="tier-2"><td><span class="badge badge-med">Tier 2</span></td><td>Dormitori</td><td>1 (upgr.)</td><td>Timer</td><td><div class="gen-dot no"></div></td><td>Ospita NPC salvati dalla superficie</td></tr>
+        <tr class="tier-2"><td><span class="badge badge-med">Tier 2</span></td><td>Stanza Pet</td><td>1</td><td>Istantaneo</td><td><div class="gen-dot no"></div></td><td>Animali salvabili · retention emotiva</td></tr>
+        <tr class="tier-2"><td><span class="badge badge-med">Tier 2</span></td><td>Carpentiere</td><td>1</td><td>Timer</td><td><div class="gen-dot no"></div></td><td>Ricette ombre avanzate (scudi, stazioni)</td></tr>
+        <tr class="tier-3"><td><span class="badge badge-tbd">Tier 3</span></td><td>Officina Avanzata</td><td>1</td><td>Timer</td><td><div class="gen-dot"></div></td><td>Armature, oggetti speciali, componenti navicella</td></tr>
+        <tr class="tier-3"><td><span class="badge badge-tbd">Tier 3</span></td><td>Vault Sicuro</td><td>1</td><td>Timer</td><td><div class="gen-dot"></div></td><td>Oggetti persistenti tra run · monetizzabile</td></tr>
+        <tr class="tier-3"><td><span class="badge badge-tbd">Tier 3</span></td><td>Stanza di Scavo</td><td>1</td><td>Timer</td><td><div class="gen-dot"></div></td><td>Minatore NPC produce materiali auto</td></tr>
+        <tr class="tier-robux"><td><span style="color:#FFD700; font-family:'Share Tech Mono',monospace; font-size:0.65rem;">💰 ROBUX</span></td><td>Terme</td><td>1</td><td>Timer</td><td><div class="gen-dot no"></div></td><td>Stanza estetica premium · aspirazionale</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<!-- ===================== MVP ===================== -->
+<section class="phase-section" id="tab-mvp">
+  <div class="phase-header">
+    <div class="phase-icon">🚀</div>
+    <div>
+      <div class="phase-title">MVP</div>
+      <div class="phase-desc">Il minimo spedibile. Tutto ciò che serve per avere un loop di gioco completo, testabile e pubblicabile su Roblox.</div>
+    </div>
+    <div class="phase-meta">
+      <div class="phase-time">⏱ 30–45 giorni dal kickoff</div>
+    </div>
+  </div>
+
+  <div class="section-label">Core Systems</div>
+  <div class="tasks-grid">
+
+    <!-- HOOK 60 SEC -->
+    <div class="task-card priority-critical" id="card-hook">
+      <div class="task-header" onclick="toggleCard('card-hook')">
+        <div class="task-icon-wrap">🎬</div>
+        <div class="task-title-group">
+          <div class="task-category">Onboarding</div>
+          <div class="task-title">Hook — Primi 60 Secondi</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-crit">Critico</span>
+        <span class="badge badge-scope">Zero Tutorial Testuali</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">La prima impressione è tutto. Se il giocatore non capisce il gameplay entro 60 secondi senza leggere nulla, perdiamo il play. Show, don't tell.</div>
+        <ul class="checklist">
+          <li class="checklist-section-title">Micro-cinematica (0–10 sec)</li>
+          <li>Personaggio guarda il sole · il sole diventa improvvisamente più grande</li>
+          <li>Qualcosa prende fuoco nell'ambiente · aumento temperatura visibile</li>
+          <li>Il personaggio si nasconde istintivamente sotto un albero (tutorial implicito: ombra = salvezza)</li>
+
+          <li class="checklist-section-title">Prima azione (10–30 sec)</li>
+          <li>Giocatore si muove tra gli alberi all'ombra · meccanica di calore immediata</li>
+          <li>Trova ombrello a terra → capisce autonomamente la protezione</li>
+          <li>Zero testo, zero popup, zero UI tutorial</li>
+
+          <li class="checklist-section-title">Prima ricompensa (30–180 sec)</li>
+          <li>Tramonto: raffredda tutto, giocatore può correre libero</li>
+          <li>Bunker abbandonato trovabile → esplorazione → deposito oggetti</li>
+          <li>Attacco superstite armato di notte → eliminazione → pistola con pochi colpi</li>
+          <li>Ritorno nel bunker prima dell'alba</li>
+        </ul>
+        <div class="note-box">Regola ferrea: il giocatore deve premere Back solo per scelta, non per noia. La cinematica e l'ombrello = tutorial implicito perfetto.</div>
+      </div>
+    </div>
+
+    <!-- SISTEMA CALORE -->
+    <div class="task-card priority-critical" id="card-calore">
+      <div class="task-header" onclick="toggleCard('card-calore')">
+        <div class="task-icon-wrap">🌡</div>
+        <div class="task-title-group">
+          <div class="task-category">Core Mechanic</div>
+          <div class="task-title">Sistema di Calore</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-crit">Critico</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">La meccanica chiave del gioco. La barra calore è il motore di tutte le decisioni del giocatore in superficie.</div>
+        <ul class="checklist">
+          <li class="checklist-section-title">Barra Calore Base</li>
+          <li>Barra sale rapidamente al sole diretto</li>
+          <li>All'ombra la barra si svuota gradualmente</li>
+          <li>A barra piena: perdita vita (non istantanea — c'è margine di reazione)</li>
+          <li>Man mano che passano i giorni, il sole è più potente → barra sale più veloce</li>
+
+          <li class="checklist-section-title">Regole Speciali</li>
+          <li>Acqua: azzera istantaneamente tutto il calore accumulato</li>
+          <li>Zona 2 di notte: suolo caldo → barra sale lenta (senza Stivali Termici)</li>
+          <li>Zona 3 di notte: suolo MOLTO caldo → barra sale veloce, morte quasi certa</li>
+          <li>Stivali Termici: annullano calore del suolo ma NON proteggono dal sole diretto</li>
+
+          <li class="checklist-section-title">Feedback Visivo</li>
+          <li>Vapore che sale dal suolo in Zona 2 e 3 di notte (show, don't tell)</li>
+          <li>Variazione texture suolo surriscaldato</li>
+          <li>Effetti visivi sull'UI quando la barra è critica</li>
+        </ul>
+        <div class="tbd-box">Calibrazione intensità calore suolo Zona 2 di notte (quanto si riempie la barra in 2.5 minuti) — da testare in playtest.</div>
+      </div>
+    </div>
+
+    <!-- DAY/NIGHT CYCLE -->
+    <div class="task-card priority-critical" id="card-daynight">
+      <div class="task-header" onclick="toggleCard('card-daynight')">
+        <div class="task-icon-wrap">🌓</div>
+        <div class="task-title-group">
+          <div class="task-category">Core Mechanic</div>
+          <div class="task-title">Day / Night Cycle</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-crit">Critico</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">8 minuti reali per giorno in-game. Suddivisi tra fase diurna (calore solare) e notturna (mob + suolo caldo nelle zone avanzate).</div>
+        <ul class="checklist">
+          <li><strong>GIORNO ☀ — 5.5 min:</strong> Calore solare, raccolta all'ombra, zone sicure = ombre</li>
+          <li><strong>NOTTE 🌙 — 2.5 min:</strong> Mob AI homing, suolo caldo in Zona 2/3, movimento libero senza sole</li>
+          <li>Il bunker viene attaccato ogni X giorni da wave di nemici</li>
+          <li>Progressione: ogni giorno il sole è più potente → difficoltà cresce organicamente</li>
+          <li>Transizione giorno/notte: effetti luce, audio, feedback UI</li>
+          <li>Contatore giorni sempre visibile nella HUD</li>
+        </ul>
+        <div class="tbd-box">Frequenza esatta degli assalti al bunker (ogni X giorni) — da calibrare in bilanciamento.</div>
+      </div>
+    </div>
+
+    <!-- SISTEMA OMBRE -->
+    <div class="task-card priority-critical" id="card-ombre">
+      <div class="task-header" onclick="toggleCard('card-ombre')">
+        <div class="task-icon-wrap">🌳</div>
+        <div class="task-title-group">
+          <div class="task-category">Core Mechanic</div>
+          <div class="task-title">Progressione Ombre</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-crit">Critico</span>
+        <span class="badge badge-scope">Meccanica Chiave</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">La progressione nascosta del gioco. Cambia silenziosamente da "usa le ombre naturali" a "costruisci le tue ombre". Curva di difficoltà mascherata da progressione narrativa.</div>
+        <ul class="checklist">
+          <li class="checklist-section-title">Fase 1 — Ombre Naturali (giorni 1–7)</li>
+          <li>Alberi, edifici, rocce offrono riparo nella Zona 1</li>
+          <li>Il giocatore impara a muoversi nell'ombra (Zona 1 piena di alberi)</li>
+          <li>Gameplay: schiva il sole spostandoti tra le ombre naturali</li>
+
+          <li class="checklist-section-title">Fase 2 — Ombre Craftate (giorni 8+)</li>
+          <li>Le ombre naturali NON bastano per Zone 2 e 3</li>
+          <li>Il giocatore DEVE craftare: ombrelli, tende termiche, scudi solari</li>
+          <li>Alberi nella Zona 1 bruciano progressivamente nel tempo</li>
+          <li>Zona 3: quasi zero ombra naturale → obbligatorio craftare ombra</li>
+
+          <li class="checklist-section-title">Oggetti Ombra — MVP</li>
+          <li>Ombrello: protezione portatile, si deteriora e scompare alla rottura</li>
+          <li>Tenda termica: ombra stazionaria craftata, sostituisce alberi bruciati</li>
+          <li>Ombrellone: ombra fissa base posizionabile (CT Lv2)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- MOVIMENTO -->
+    <div class="task-card priority-high" id="card-movimento">
+      <div class="task-header" onclick="toggleCard('card-movimento')">
+        <div class="task-icon-wrap">🏃</div>
+        <div class="task-title-group">
+          <div class="task-category">Gameplay</div>
+          <div class="task-title">Sistema di Movimento</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li class="checklist-section-title">Capriola (Dodge Roll)</li>
+          <li>Cooldown: 10–15 secondi</li>
+          <li>Non accumula calore durante l'esecuzione</li>
+          <li>Usata per attraversare zone esposte in modo tattico</li>
+          <li>NON azzera il calore del suolo — solo per brevi scatti in superficie</li>
+
+          <li class="checklist-section-title">Scatto (Sprint)</li>
+          <li>Movimento veloce per distanze brevi</li>
+          <li>Utile per fuggire da nemici notturni</li>
+          <li>Utile per raggiungere rapidamente un'ombra</li>
+          <li>In Zona 3 di notte: nemici più veloci del giocatore senza scatto attivo</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- DIFFICOLTÀ A LAYERS -->
+    <div class="task-card priority-high" id="card-layers">
+      <div class="task-header" onclick="toggleCard('card-layers')">
+        <div class="task-icon-wrap">📈</div>
+        <div class="task-title-group">
+          <div class="task-category">Game Design</div>
+          <div class="task-title">Difficoltà a Layers</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">6 Layer</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">Ogni meccanica viene scoperta dal giocatore, mai spiegata. Ogni layer aggiunge una nuova variabile al sistema.</div>
+        <ul class="checklist">
+          <li><strong>Layer 1 (0–10 min):</strong> Stai all'ombra, prendi risorse, sopravvivi al calore. Mob notturni.</li>
+          <li><strong>Layer 2 (10–30 min):</strong> Fame e sete entrano in gioco. Primo raid semplice al bunker.</li>
+          <li><strong>Layer 3 (30–60 min):</strong> Ombre naturali Zona 2 rare → ombre craftate obbligatorie. Suolo caldo di notte.</li>
+          <li><strong>Layer 4 (1–2 ore):</strong> Difesa + esplorazione tattica. Bilanciare raid, risorse e costruzione.</li>
+          <li><strong>Layer 5 (2–4 ore):</strong> Late game devastante. Solo tute e stazioni d'ombra permettono l'esplorazione. Navicella.</li>
+          <li><strong>Layer 6 (Post day 30):</strong> Aftermath Mode — superficie distrutta. Solo sottosuolo. Sopravvivenza pura.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Inventario & Crafting</div>
+  <div class="tasks-grid">
+
+    <!-- INVENTARIO -->
+    <div class="task-card priority-critical" id="card-inventario">
+      <div class="task-header" onclick="toggleCard('card-inventario')">
+        <div class="task-icon-wrap">🎒</div>
+        <div class="task-title-group">
+          <div class="task-category">Sistema</div>
+          <div class="task-title">Sistema Inventario Completo</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-crit">Critico</span>
+        <span class="badge badge-scope">3 componenti</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">Zaino (raccolta) → Cassa del Bunker (deposito/hub) → Hotbar (usabili). Tutto il crafting avviene nel bunker. In superficie: sopravvivi, non organizzare.</div>
+        <ul class="checklist">
+          <li class="checklist-section-title">Zaino (Backpack)</li>
+          <li>Slot iniziali: 10 · Massimo: 40 (50 con Zaino Militare da loot)</li>
+          <li>Solo materiali grezzi — nessun oggetto usabile</li>
+          <li>Non apribile in superficie — solo indicatore slot occupati (es. 12/20)</li>
+          <li>Nessun stacking — ogni materiale occupa 1 slot</li>
+          <li>Drop Rapido: tasto F → LIFO (ultimo raccolto = primo droppato)</li>
+
+          <li class="checklist-section-title">Hotbar</li>
+          <li>8 slot fissi — uguale per tutti i giocatori, non espandibile</li>
+          <li>Solo oggetti usabili: armi, attrezzi, cibo, acqua, ombrello, tute, stivali, cure</li>
+          <li>Cibo, acqua e cure stackano in Hotbar</li>
+          <li>Se Hotbar piena → impossibile craftare oggetti usabili (libera uno slot prima)</li>
+          <li>Si gestisce dalla Cassa del Bunker</li>
+
+          <li class="checklist-section-title">Cassa del Bunker</li>
+          <li>Slot iniziali: 25–30 · Cresce con le stanze costruite</li>
+          <li>UI a schermo diviso: sx = Zaino+Hotbar · dx = contenuto Cassa</li>
+          <li>Contiene tutto: grezzi, craftati, cibo, acqua, armi, decorazioni</li>
+          <li>Co-op: condivisa tra tutti — accesso simultaneo in real time</li>
+          <li>Stacking sì (con limite) — armi non stackano</li>
+
+          <li class="checklist-section-title">Upgrade Zaino</li>
+          <li>CT Lv1 → 20 slot (primo salto significativo)</li>
+          <li>CT Lv2 → 30 slot (zone intermedie)</li>
+          <li>CT Lv3 → 40 slot (end game)</li>
+          <li>Zaino Militare (50 slot) — solo loot Zona 3, mai craftabile</li>
+        </ul>
+        <div class="tbd-box">Numero esatto di slot che ogni Magazzino aggiunge alla Cassa del Bunker.</div>
+      </div>
+    </div>
+
+    <!-- CRAFTING TABLE -->
+    <div class="task-card priority-critical" id="card-crafting">
+      <div class="task-header" onclick="toggleCard('card-crafting')">
+        <div class="task-icon-wrap">⚒</div>
+        <div class="task-title-group">
+          <div class="task-category">Sistema</div>
+          <div class="task-title">Crafting Table — 3 Livelli</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-crit">Critico</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li class="checklist-section-title">Livelli della Crafting Table</li>
+          <li><strong>Lv1 Banco Base:</strong> Ombrello, torcia, cibo, armi base, upgrade zaino, bende, borraccia, trappola d'orso</li>
+          <li><strong>Lv2 Banco Intermedio:</strong> Tende termiche, Stivali Termici (Stoffa x4 + Metallo lavorato x3), armi migliori, tuta refrigerante base</li>
+          <li><strong>Lv3 Banco Avanzato:</strong> Scudi solari, stazioni d'ombra, tute avanzate, componenti navicella, upgrade zaino finale</li>
+
+          <li class="checklist-section-title">Sistema Pool Materiali</li>
+          <li>Pool = Zaino + Cassa del Bunker (somma automatica)</li>
+          <li>Non serve depositare prima: 3 in zaino + 5 in cassa = 8 disponibili</li>
+          <li>Priorità consumo: prima dallo Zaino, poi dalla Cassa</li>
+
+          <li class="checklist-section-title">UI Crafting</li>
+          <li>Layout a griglia divisa per livello CT</li>
+          <li>Tutte le ricette visibili dall'inizio (stile 99 Nights)</li>
+          <li>Ricette superiori alla CT corrente: grigie/bloccate</li>
+          <li>Verde = hai abbastanza materiali · Rosso = mancano risorse</li>
+          <li>Crafting istantaneo: click → oggetto craftato</li>
+        </ul>
+        <div class="tbd-box">Costo in materiali per ogni singola ricetta (eccetto Stivali Termici: Stoffa x4 + Metallo lavorato x3). Da definire in bilanciamento.</div>
+      </div>
+    </div>
+
+    <!-- MORTE & INVENTARIO -->
+    <div class="task-card priority-high" id="card-morte">
+      <div class="task-header" onclick="toggleCard('card-morte')">
+        <div class="task-icon-wrap">💀</div>
+        <div class="task-title-group">
+          <div class="task-category">Sistema</div>
+          <div class="task-title">Morte & Revive</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">Monetizzazione</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li><strong>Morte senza Revive:</strong> Zaino + Hotbar PERSI (oggetti cadono a terra, recuperabili) · Cassa + Vault intatti</li>
+          <li><strong>Revive Robux:</strong> Zaino + Hotbar salvati · tutto invariato</li>
+          <li><strong>Revive da compagno (co-op):</strong> Identico al Revive Robux</li>
+          <li class="checklist-section-title">Prezzo Revive Scalabile</li>
+          <li>Primo Revive: 9 Robux</li>
+          <li>Secondo Revive: 19 Robux</li>
+          <li>Terzo in poi: 39 Robux</li>
+          <li>Il prezzo crescente evita il farming e rende ogni morte più costosa</li>
+          <li class="checklist-section-title">Implicazione Design</li>
+          <li>Zaino pieno (40 slot) di materiali rari da Zona 3 → morte = devastante → Revive = acquisto emotivo al picco di tensione</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Bunker — MVP</div>
+  <div class="tasks-grid">
+
+    <!-- COSTRUZIONE BUNKER -->
+    <div class="task-card priority-critical" id="card-build">
+      <div class="task-header" onclick="toggleCard('card-build')">
+        <div class="task-icon-wrap">🏗</div>
+        <div class="task-title-group">
+          <div class="task-category">Sistema</div>
+          <div class="task-title">Sistema di Costruzione Bunker</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-crit">Critico</span>
+        <span class="badge badge-scope">16–20 stanze max</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">Il bunker cresce in modo coerente e predefinito — non caotico. Ogni stanza si sblocca tramite prerequisiti multipli (non solo ordine costruzione).</div>
+        <ul class="checklist">
+          <li class="checklist-section-title">Struttura di Partenza</li>
+          <li>Stanza principale centrale predefinita con Crafting Table + Cassa</li>
+          <li>Nord, Est, Ovest: espandibili · Sud: fisso (scale di accesso)</li>
+          <li>Layout predefinito: ogni slot ha espandibilità predeterminata (1, 2 o 3 direzioni)</li>
+
+          <li class="checklist-section-title">Trigger Costruzione</li>
+          <li>Avvicinarsi a muro buildable + tasto E → GUI selezione stanza</li>
+          <li>Muro deve essere designato come buildable nel layout predefinito</li>
+
+          <li class="checklist-section-title">GUI Selezione Stanza</li>
+          <li>Stanze disponibili (prerequisiti soddisfatti) → selezionabili</li>
+          <li>Stanze bloccate → visibili con indicazione del requisito mancante</li>
+          <li>Stanze Robux-only → stessa GUI con badge dorato</li>
+          <li>Selezione: anteprima + lista materiali + stato + pulsante Inizia Costruzione</li>
+
+          <li class="checklist-section-title">Zona di Deposito Materiali</li>
+          <li>Dopo conferma: zona verde appare davanti al muro scelto</li>
+          <li>Il muro rimane intatto — stanza compare solo al completamento</li>
+          <li>Tutti i materiali mostrati in una volta (icona + nome + quantità/totale)</li>
+          <li>Materiali portabili in qualsiasi ordine</li>
+          <li>Co-op: tutti i giocatori possono portare mats contemporaneamente</li>
+          <li>Se esci o muori: materiali già depositati conservati (NO azzeramento)</li>
+          <li>Nessun timer di scadenza per completare il deposito</li>
+
+          <li class="checklist-section-title">Demolizione Stanze</li>
+          <li>Solo stanze in fondo al ramo (senza stanze oltre ad essa)</li>
+          <li>Non demolire stanze interne con stanze al di là</li>
+          <li>Restituisce 50% dei materiali originali</li>
+          <li>Slot liberato immediatamente → di nuovo buildable</li>
+        </ul>
+        <div class="tbd-box">Dimensione esatta stanze (studs) · Timer costruzione per ogni stanza · Materiali richiesti per ogni stanza · Layout predefinito completo · Numero massimo stanze (16 o 20) · Conferma di gruppo co-op prima demolizione.</div>
+      </div>
+    </div>
+
+    <!-- SISTEMA PREREQUISITI -->
+    <div class="task-card priority-high" id="card-prereq">
+      <div class="task-header" onclick="toggleCard('card-prereq')">
+        <div class="task-icon-wrap">🔑</div>
+        <div class="task-title-group">
+          <div class="task-category">Sistema</div>
+          <div class="task-title">Sistema Prerequisiti Stanze</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">I prerequisiti non soddisfatti sono sempre visibili nella GUI come obiettivo a medio termine.</div>
+        <ul class="checklist">
+          <li><strong>Stanza richiesta:</strong> Devi aver costruito X prima (es. Armeria → Stanza Vuota)</li>
+          <li><strong>Kill milestone:</strong> Raggiungi X kill totali nella run</li>
+          <li><strong>Oggetti decorativi:</strong> Piazza X decorazioni nel bunker</li>
+          <li><strong>Giorni sopravvissuti:</strong> Raggiungi il giorno X nella run</li>
+          <li><strong>NPC salvati:</strong> Porta X superstiti nel bunker</li>
+          <li><strong>Risorse depositate:</strong> Deposita X unità di un materiale raro</li>
+        </ul>
+        <div class="tbd-box">Lista completa prerequisiti esatti per ogni stanza Tier 2 e Tier 3 — da definire in bilanciamento.</div>
+      </div>
+    </div>
+
+    <!-- STANZE TIER 1 -->
+    <div class="task-card priority-high" id="card-tier1">
+      <div class="task-header" onclick="toggleCard('card-tier1')">
+        <div class="task-icon-wrap">🧱</div>
+        <div class="task-title-group">
+          <div class="task-category">Bunker</div>
+          <div class="task-title">Stanze Tier 1 — Build</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">3 stanze</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li class="checklist-section-title">Stanza Vuota</li>
+          <li>Limite: illimitata · Completamento: istantaneo · No generatore</li>
+          <li>Uso libero: decorazioni, spazio extra, buffer layout</li>
+
+          <li class="checklist-section-title">Magazzino</li>
+          <li>Limite: illimitato · Completamento: istantaneo · No generatore</li>
+          <li>Ogni Magazzino costruito aggiunge slot alla Cassa condivisa</li>
+
+          <li class="checklist-section-title">Armeria</li>
+          <li>Limite: 1 sola · Completamento: con timer · No generatore</li>
+          <li>Hub crafting esclusivo per armi avanzate e munizioni</li>
+          <li>Arredi predefiniti: rastrelliere, banco manutenzione, casse munizioni</li>
+          <li>Ricette esclusive: Pistola, Munizioni, Fucile, Munizioni fucile</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- GENERATORE -->
+    <div class="task-card priority-high" id="card-gen">
+      <div class="task-header" onclick="toggleCard('card-gen')">
+        <div class="task-icon-wrap">⚡</div>
+        <div class="task-title-group">
+          <div class="task-category">Bunker Tier 2</div>
+          <div class="task-title">Generatore</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">Upgradabile</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li>Limite: 1 sola (upgradabile) · Completamento: con timer</li>
+          <li>Tier 1 upgrade: alimenta 1 stanza avanzata</li>
+          <li>Tier 2 upgrade: alimenta fino a 3 stanze avanzate</li>
+          <li>Tier 3 upgrade: alimenta 5+ stanze / illimitato</li>
+          <li>Tutte le stanze Tier 3 richiedono Generatore attivo per funzionare</li>
+          <li>Alcune stanze Tier 2 richiedono Generatore (Serra, Coltivazioni, Acquario)</li>
+        </ul>
+        <div class="tbd-box">Quali stanze Tier 2 richiedono Generatore vs. solo consigliato.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Nemici & NPC</div>
+  <div class="tasks-grid">
+
+    <!-- NEMICI -->
+    <div class="task-card priority-high" id="card-nemici">
+      <div class="task-header" onclick="toggleCard('card-nemici')">
+        <div class="task-icon-wrap">👿</div>
+        <div class="task-title-group">
+          <div class="task-category">AI</div>
+          <div class="task-title">Nemici Notturni</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">AI Semplice</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">AI semplice homing — non serve pathfinding complesso per MVP. Obiettivo: creare urgency notturna, non sfida tattica profonda.</div>
+        <ul class="checklist">
+          <li><strong>Tipo Base:</strong> Superstite ostile — homing verso player, attacco corpo a corpo</li>
+          <li><strong>Tipo Distanza:</strong> Cecchino opportunista — attacca da lontano</li>
+          <li><strong>Assalto Bunker:</strong> Wave di nemici ogni X giorni — cercano di sfondare le porte</li>
+          <li><strong>Zona 3 di notte:</strong> Nemici più veloci del player senza scatto attivo</li>
+        </ul>
+        <div class="tbd-box">Frequenza assalti (ogni X giorni). Dettaglio spawn points nemici per zona.</div>
+      </div>
+    </div>
+
+    <!-- NAVICELLA -->
+    <div class="task-card priority-high" id="card-navicella">
+      <div class="task-header" onclick="toggleCard('card-navicella')">
+        <div class="task-icon-wrap">🚀</div>
+        <div class="task-title-group">
+          <div class="task-category">Obiettivo Finale</div>
+          <div class="task-title">Navicella Spaziale</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">Vittoria Condizione</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">L'obiettivo finale della run. Richiede risorse rare da zone multiple. Il progetto si trova nel Laboratorio (Zona 2). Il lancio avviene all'Hangar (Zona 3).</div>
+        <ul class="checklist">
+          <li>Progetto navicella: trovabile nel Laboratorio (Zona 2, POI grande)</li>
+          <li>Luogo assemblaggio: Hangar in Zona 3 (destinazione finale)</li>
+          <li class="checklist-section-title">Componenti (craftabili nell'Officina Avanzata)</li>
+          <li>Telaio navicella (richiede materiali Zona Avanzata)</li>
+          <li>Motore (richiede carburante + titanio)</li>
+          <li>Serbatoio carburante (richiede carburante Zona Avanzata)</li>
+          <li>Sistema di navigazione (richiede materiali rari multi-zona)</li>
+          <li class="checklist-section-title">Sblocco</li>
+          <li>Chiave Magnetica: trovabile nella Base Militare (Zona 3)</li>
+          <li>Bunker Sigillato in Zona 3 — aperto solo con la Chiave Magnetica</li>
+          <li>Vittoria: schermata + leaderboard giorni impiegati</li>
+        </ul>
+        <div class="tbd-box">Costo materiali esatto per ogni componente della navicella.</div>
+      </div>
+    </div>
+
+    <!-- MONETIZZAZIONE MVP -->
+    <div class="task-card priority-high" id="card-monet">
+      <div class="task-header" onclick="toggleCard('card-monet')">
+        <div class="task-icon-wrap">💰</div>
+        <div class="task-title-group">
+          <div class="task-category">Business</div>
+          <div class="task-title">Monetizzazione MVP</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">Non vendere meccaniche che bypassano la tensione — quella tensione è il prodotto. Vendi spazio, estetica, comodità e status.</div>
+        <ul class="checklist">
+          <li><strong>🎁 Starter Pack (79R):</strong> Kit risorse iniziali + 1 stanza bunker gratuita. Convertitore #1. Day 1.</li>
+          <li><strong>🏠 Stanza Extra Bunker (149–299R):</strong> Stanze funzionali aggiuntive.</li>
+          <li><strong>✨ Stanza Speciale (299–499R):</strong> Serra, Acquario, Sala Relax — funzione + estetica forte.</li>
+          <li><strong>🎨 Decorazioni (49–149R):</strong> Quadri, piante rare, acquari, musica, luci. Ripetibile.</li>
+          <li><strong>💀 Revive (9→19→39R):</strong> Molto alta priorità. Acquisto emotivo. Scalabile perfettamente.</li>
+          <li><strong>📦 Slot Cassa Extra (199R):</strong> Più spazio nella cassa persistente.</li>
+          <li><strong>👤 NPC Lavoratore (249R):</strong> Il GamePass è la STANZA, non l'NPC stesso.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== V1.0 ===================== -->
+<section class="phase-section" id="tab-v1">
+  <div class="phase-header">
+    <div class="phase-icon">⚡</div>
+    <div>
+      <div class="phase-title">V1.0 — POST-MVP</div>
+      <div class="phase-desc">Features non strettamente necessarie per il lancio ma fondamentali per depth e longevità. Da prioritizzare subito dopo l'MVP funzionante.</div>
+    </div>
+    <div class="phase-meta">
+      <div class="phase-time">⏱ Immediatamente dopo MVP</div>
+    </div>
+  </div>
+
+  <div class="tasks-grid">
+
+    <!-- STANZE TIER 2 AVANZATE -->
+    <div class="task-card priority-high" id="card-tier2">
+      <div class="task-header" onclick="toggleCard('card-tier2')">
+        <div class="task-icon-wrap">🌿</div>
+        <div class="task-title-group">
+          <div class="task-category">Bunker</div>
+          <div class="task-title">Stanze Tier 2 Avanzate</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">8 stanze</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li class="checklist-section-title">Serra Naturale (∞ · Timer · Generatore)</li>
+          <li>Piante, alberi in vaso, laghetto artificiale</li>
+          <li>Produce legna automaticamente nel tempo (quantità limitata)</li>
+          <li>La stanza più bella del bunker — forte impatto estetico</li>
+          <li>Footprint doppia (stanza grande) — richiede slot speciale nel layout</li>
+          <li>NPC compatibile: Falegname (produce legna automaticamente)</li>
+
+          <li class="checklist-section-title">Coltivazioni (1 · Timer · Generatore)</li>
+          <li>Il giocatore pianta e raccoglie manualmente</li>
+          <li>Più produttiva della Serra per il cibo</li>
+          <li>NPC compatibile: Agricoltore (gestione automatica)</li>
+
+          <li class="checklist-section-title">Acquario (∞ · Timer · Generatore)</li>
+          <li>Decorativo + produce acqua potabile lentamente</li>
+          <li>Più acquari = più produzione passiva d'acqua</li>
+
+          <li class="checklist-section-title">Infermeria (1 · Timer · No generatore)</li>
+          <li>Crafting esclusivo: Medikit, Medicina potenziamento vita</li>
+          <li>Arredi: letto da visita, armadio farmaci, attrezzatura base</li>
+
+          <li class="checklist-section-title">Sala Relax (Max 3 · Istantaneo)</li>
+          <li>Musica, decorazioni, area social</li>
+          <li>Bonus morale in co-op</li>
+
+          <li class="checklist-section-title">Dormitori (1 upgr. · Timer)</li>
+          <li>Ospita gli NPC salvati dalla superficie</li>
+          <li>Numero posti letto = NPC attivi contemporaneamente</li>
+          <li>Upgradabile per aggiungere posti letto</li>
+
+          <li class="checklist-section-title">Stanza Pet (1 · Istantaneo)</li>
+          <li>Solo con questa stanza si possono salvare animali dalla superficie</li>
+          <li>Forte retention emotiva</li>
+
+          <li class="checklist-section-title">Carpentiere (1 · Timer)</li>
+          <li>Sblocca ricette: Scudo solare fisso, Stazione d'ombra permanente, Porta rinforzata</li>
+          <li>Fondamentale per esplorare Zone 2 e 3</li>
+        </ul>
+        <div class="tbd-box">Prerequisiti esatti per ogni stanza Tier 2.</div>
+      </div>
+    </div>
+
+    <!-- SISTEMA NPC -->
+    <div class="task-card priority-high" id="card-npc">
+      <div class="task-header" onclick="toggleCard('card-npc')">
+        <div class="task-icon-wrap">👷</div>
+        <div class="task-title-group">
+          <div class="task-category">NPC</div>
+          <div class="task-title">Sistema NPC Lavoratori</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">4 ruoli</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">Gli NPC si salvano dalla superficie e vengono ospitati nei Dormitori. I materiali prodotti finiscono direttamente nella Cassa del Bunker.</div>
+        <ul class="checklist">
+          <li><strong>Falegname:</strong> Stanza richiesta = Serra Naturale → produce legna automaticamente</li>
+          <li><strong>Agricoltore:</strong> Stanza richiesta = Coltivazioni → gestisce produzione cibo</li>
+          <li><strong>Minatore:</strong> Stanza richiesta = Stanza di Scavo → estrae materiali (Tier 3)</li>
+          <li><strong>Scavenger:</strong> Nessuna stanza → parte dai Dormitori, fa spedizioni in superficie, riporta materiali</li>
+          <li class="checklist-section-title">Sistema Salvataggio</li>
+          <li>NPC superstiti trovabili in superficie (es. nel bunker piccolo Zona 1)</li>
+          <li>Portati nel bunker → occupano posti letto nei Dormitori</li>
+          <li>Posti letto upgradabili = più NPC attivi contemporaneamente</li>
+          <li>NPC condivisi tra tutti i giocatori della run (co-op)</li>
+        </ul>
+        <div class="tbd-box">Numero posti letto base nei Dormitori · Costo upgrade posti letto.</div>
+      </div>
+    </div>
+
+    <!-- OMBRE AVANZATE V1 -->
+    <div class="task-card priority-high" id="card-ombre-v1">
+      <div class="task-header" onclick="toggleCard('card-ombre-v1')">
+        <div class="task-icon-wrap">🛡</div>
+        <div class="task-title-group">
+          <div class="task-category">Crafting V1.0</div>
+          <div class="task-title">Strutture Ombra Avanzate</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li><strong>Scudo solare fisso (Carpentiere):</strong> Struttura permanente blocca calore in una direzione specifica</li>
+          <li><strong>Stazione d'ombra permanente (Carpentiere):</strong> Area ombra stazionaria grande → sostituisce definitivamente alberi bruciati in mid/late game</li>
+          <li><strong>Porta rinforzata (Carpentiere):</strong> Aumenta resistenza agli assalti notturni al bunker</li>
+          <li><strong>Tendone (CT Lv3):</strong> Ombra artificiale fissa di grandi dimensioni, copre area maggiore dell'ombrellone</li>
+        </ul>
+        <div class="tbd-box">Costo materiali per ogni struttura. Zone specifiche con gas tossico (Maschera antigas).</div>
+      </div>
+    </div>
+
+    <!-- CO-OP SISTEMA -->
+    <div class="task-card priority-high" id="card-coop">
+      <div class="task-header" onclick="toggleCard('card-coop')">
+        <div class="task-icon-wrap">👥</div>
+        <div class="task-title-group">
+          <div class="task-category">Multiplayer</div>
+          <div class="task-title">Sistema Co-op Completo</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">1–5 giocatori</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li>Istanza privata 1–5 giocatori</li>
+          <li>Bunker condiviso: tutti costruiscono e gestiscono la stessa base</li>
+          <li>Cassa del bunker condivisa: accesso simultaneo, aggiornamenti real time</li>
+          <li>Costruzione: qualsiasi giocatore può aprire GUI e avviare costruzione</li>
+          <li>Deposito materiali costruzione: tutti portano mats contemporaneamente</li>
+          <li>Demolizione: chiunque può avviare (valutare conferma di gruppo)</li>
+          <li>Personalizzazione: decorazioni condivise — tutti vedono in real time</li>
+          <li>Morte individuale: perde zaino/hotbar, può essere rianimato da compagni</li>
+          <li>NPC lavoratori: condivisi tra tutti i giocatori</li>
+          <li class="checklist-section-title">Scambio tra giocatori</li>
+          <li>Drop a terra: tasto F → LIFO → chiunque raccoglie (superficie o bunker)</li>
+          <li>Cassa condivisa: depositare = disponibile per tutti</li>
+          <li class="checklist-section-title">Layer Sociale</li>
+          <li>Trading risorse tra giocatori</li>
+          <li>Ruoli impliciti emergenti (esploratore, craftaro, difensore)</li>
+          <li>Flex/Status: oggetti rari visibili nel bunker, badge giorni sopravvissuti</li>
+          <li>Hook invito amici: "Sopravvivo meglio con te che da solo"</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- AFTERMATH MODE -->
+    <div class="task-card priority-medium" id="card-aftermath">
+      <div class="task-header" onclick="toggleCard('card-aftermath')">
+        <div class="task-icon-wrap">🌋</div>
+        <div class="task-title-group">
+          <div class="task-category">Game Mode</div>
+          <div class="task-title">Aftermath Mode</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-med">Media Priorità</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">Il sole esplode al giorno 30 (cinematica). La superficie è distrutta. Il giocatore sopravvive solo con risorse del bunker e prova a far rinascere il mondo lentamente.</div>
+        <ul class="checklist">
+          <li>Trigger: giorno 30 senza navicella completata</li>
+          <li>Cinematica esplosione solare</li>
+          <li>Superficie completamente distrutta — solo sottosuolo accessibile</li>
+          <li>Sopravvivenza pura con risorse limitate</li>
+          <li>Lenta rinascita del mondo: loop infinito post-apocalittico</li>
+          <li>Leaderboard separata: chi dura di più in Aftermath</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RETENTION -->
+    <div class="task-card priority-medium" id="card-retention">
+      <div class="task-header" onclick="toggleCard('card-retention')">
+        <div class="task-icon-wrap">🔄</div>
+        <div class="task-title-group">
+          <div class="task-category">Retention</div>
+          <div class="task-title">Sistema Retention & Daily</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-med">Media Priorità</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li><strong>Daily Reward/Streak:</strong> Ricompensa giornaliera + 3 daily quest</li>
+          <li><strong>Progressione incompleta:</strong> Non hai costruito il razzo. Il bunker poteva essere più bello. Vuoi battere il tuo record.</li>
+          <li><strong>Cassa persistente:</strong> Hai oggetti rari salvati → vuoi sfruttarli nella prossima run</li>
+          <li><strong>Leaderboard competitivo:</strong> Giorni per il razzo + giorni sopravvissuti in Aftermath</li>
+          <li><strong>Vault Sicuro:</strong> Oggetti che persistono tra le run (slot espandibili via Gamepass)</li>
+        </ul>
+        <div class="tbd-box">Contenuto ammesso nel Vault Sicuro — definire in bilanciamento per non compromettere tensione delle run.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== UPDATE 1 ===================== -->
+<section class="phase-section" id="tab-update1">
+  <div class="phase-header">
+    <div class="phase-icon">🕳</div>
+    <div>
+      <div class="phase-title">UPDATE 1 — ZONE SOTTERRANEE</div>
+      <div class="phase-desc">Il mondo si espande verso il basso mentre la superficie muore. Grotte, tunnel e bunker abbandonati aggiungono dimensione verticale al gioco.</div>
+    </div>
+    <div class="phase-meta">
+      <div class="phase-time">⏱ Mese 2 post-lancio</div>
+    </div>
+  </div>
+
+  <div class="tasks-grid">
+
+    <div class="task-card priority-high" id="card-grotte">
+      <div class="task-header" onclick="toggleCard('card-grotte')">
+        <div class="task-icon-wrap">⛏</div>
+        <div class="task-title-group">
+          <div class="task-category">Contenuto</div>
+          <div class="task-title">Sistema Zone Sotterranee</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">Zone sicure dal calore solare. Accessibili principalmente tramite la Stanza di Scavo nel bunker Tier 3. Espandono il gameplay verso il basso.</div>
+        <ul class="checklist">
+          <li>Grotte esplorabili sotto la mappa</li>
+          <li>Tunnel che collegano diverse zone sotterranee</li>
+          <li>Bunker abbandonati con loot raro</li>
+          <li>Sicure dal calore solare (nessuna barra calore diurna)</li>
+          <li>Minerali speciali trovabili solo sottoterra</li>
+          <li>Sblocco: dalla Stanza di Scavo nel bunker (NPC Minatore)</li>
+
+          <li class="checklist-section-title">NPC Minatore — Attivazione Completa</li>
+          <li>Richiede: Stanza di Scavo + Generatore attivo</li>
+          <li>Estrae materiali automaticamente nel tempo</li>
+          <li>Materiali prodotti → direttamente in Cassa del Bunker</li>
+        </ul>
+        <div class="tbd-box">Materiali prodotti dalla Stanza di Scavo (TBD, vedere documento Materiali & Crafting).</div>
+      </div>
+    </div>
+
+    <div class="task-card priority-high" id="card-tier3">
+      <div class="task-header" onclick="toggleCard('card-tier3')">
+        <div class="task-icon-wrap">🏭</div>
+        <div class="task-title-group">
+          <div class="task-category">Bunker</div>
+          <div class="task-title">Stanze Tier 3</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">Richiede Generatore</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li class="checklist-section-title">Officina Avanzata (1 · Timer · Gen.)</li>
+          <li>Crafting di armature termiche avanzate (Tuta refrigerante completa)</li>
+          <li>Componenti per la navicella spaziale (Telaio, Motore, Serbatoio, Nav.)</li>
+          <li>Permette crafting livello 3 e 4</li>
+
+          <li class="checklist-section-title">Vault Sicuro (1 · Timer · Gen.)</li>
+          <li>Oggetti persistenti tra una run e l'altra</li>
+          <li>Slot base limitati — espandibili via Gamepass</li>
+          <li>Elemento chiave di monetizzazione e retention roguelite</li>
+
+          <li class="checklist-section-title">Stanza di Scavo (1 · Timer · Gen.)</li>
+          <li>Zona di scavo accessibile al Minatore NPC</li>
+          <li>Produce materiali automaticamente nel tempo</li>
+          <li>Sblocca esplorazione zone sotterranee</li>
+        </ul>
+        <div class="tbd-box">Prerequisiti Tier 3 · Contenuto Vault Sicuro · Materiali Stanza di Scavo.</div>
+      </div>
+    </div>
+
+    <div class="task-card priority-medium" id="card-piano2">
+      <div class="task-header" onclick="toggleCard('card-piano2')">
+        <div class="task-icon-wrap">⬇</div>
+        <div class="task-title-group">
+          <div class="task-category">Bunker — Futuro</div>
+          <div class="task-title">Secondo Piano Sotterraneo</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-tbd">TBD</span>
+        <span class="badge badge-med">Post-launch</span>
+      </div>
+      <div class="task-body">
+        <div class="task-summary">Espansione verticale del bunker: scale verso il basso aprono un piano più profondo con stanze aggiuntive. Aumenta il max stanze totali.</div>
+        <ul class="checklist">
+          <li>Scale verso il basso dalla stanza principale o da una stanza specifica</li>
+          <li>Piano sotterraneo con ulteriori slot buildable</li>
+          <li>Estende il massimo di 16–20 stanze per run</li>
+          <li>Possibilmente sbloccabile tramite Gamepass o progressione</li>
+        </ul>
+        <div class="tbd-box">Decisione se implementare il secondo piano — valutazione post-lancio in base all'engagement col sistema bunker.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== UPDATE 2 ===================== -->
+<section class="phase-section" id="tab-update2">
+  <div class="phase-header">
+    <div class="phase-icon">🌞</div>
+    <div>
+      <div class="phase-title">UPDATE 2 — STAGIONE SOLARE</div>
+      <div class="phase-desc">Primo evento stagionale con premi permanenti per il bunker e sfide speciali a tempo. Focus su engagement e monetizzazione cosmetica.</div>
+    </div>
+    <div class="phase-meta">
+      <div class="phase-time">⏱ Mese 3 post-lancio</div>
+    </div>
+  </div>
+
+  <div class="tasks-grid">
+
+    <div class="task-card priority-high" id="card-stagione">
+      <div class="task-header" onclick="toggleCard('card-stagione')">
+        <div class="task-icon-wrap">🏆</div>
+        <div class="task-title-group">
+          <div class="task-category">Evento</div>
+          <div class="task-title">Primo Evento Stagionale</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">Premi Permanenti</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li>Evento a tempo limitato con sfide speciali</li>
+          <li>Premi permanenti per il bunker (decorazioni esclusive, cosmetic)</li>
+          <li>Sfide tematiche solari — meccaniche uniche per l'evento</li>
+          <li>Leaderboard evento separata</li>
+          <li>Premi non acquistabili in seguito — incentivo FOMO</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="task-card priority-high" id="card-eventi">
+      <div class="task-header" onclick="toggleCard('card-eventi')">
+        <div class="task-icon-wrap">📅</div>
+        <div class="task-title-group">
+          <div class="task-category">Sistema</div>
+          <div class="task-title">Sistema Eventi Settimanali</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li>Framework eventi settimanali riutilizzabile</li>
+          <li>Premi permanenti per il bunker — incentivo al rientro settimanale</li>
+          <li>Integrazione con daily quest e streak esistenti</li>
+          <li>Sfide speciali a tempo</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="task-card priority-medium" id="card-viralita">
+      <div class="task-header" onclick="toggleCard('card-viralita')">
+        <div class="task-icon-wrap">📱</div>
+        <div class="task-title-group">
+          <div class="task-category">Marketing</div>
+          <div class="task-title">Viralità & Discovery</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-med">Media Priorità</span>
+        <span class="badge badge-scope">YouTube Asset</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li class="checklist-section-title">SEO Roblox</li>
+          <li>Titolo ottimizzato: "Solar Collapse: Survive the Solar Apocalypse"</li>
+          <li>Keywords: survive, solar, apocalypse, survival, bunker, crafting</li>
+          <li>Thumbnail: sole esplodente vs player nel bunker — contrasto forte</li>
+
+          <li class="checklist-section-title">Hook Virale</li>
+          <li>"Quanti giorni sei sopravvissuto?" — leaderboard pubblica condivisibile</li>
+          <li>Screenshot bunker personalizzato — i bunker belli si condividono spontaneamente</li>
+          <li>Clip TikTok/Shorts: quasi muoio al sole, assalto bunker notturno</li>
+
+          <li class="checklist-section-title">Canale YouTube</li>
+          <li>Video devlog durante sviluppo — community pre-lancio</li>
+          <li>"Sopravvivo X giorni in Solar Collapse" — tutorial implicito + entertainment</li>
+          <li>Live di sviluppo per engagement community</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== UPDATE 3 ===================== -->
+<section class="phase-section" id="tab-update3">
+  <div class="phase-header">
+    <div class="phase-icon">🏗</div>
+    <div>
+      <div class="phase-title">UPDATE 3 — BUNKER EXPANSION PACK</div>
+      <div class="phase-desc">Nuove stanze, decorazioni e NPC lavoratori. Contenuto principalmente monetizzabile. Focus sull'estetica del bunker come vettore di retention.</div>
+    </div>
+    <div class="phase-meta">
+      <div class="phase-time">⏱ Mese 4 post-lancio</div>
+    </div>
+  </div>
+
+  <div class="tasks-grid">
+
+    <div class="task-card priority-high" id="card-nuovestanze">
+      <div class="task-header" onclick="toggleCard('card-nuovestanze')">
+        <div class="task-icon-wrap">🛁</div>
+        <div class="task-title-group">
+          <div class="task-category">Contenuto</div>
+          <div class="task-title">Nuove Stanze & Terme Premium</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-scope">Monetizzazione</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li class="checklist-section-title">Terme (Robux Only)</li>
+          <li>Stanza estetica premium — forte impatto visivo e sociale</li>
+          <li>Ideale per co-op — aspirazionale da mostrare agli amici</li>
+          <li>Visibile nella GUI con badge dorato dalla Tier 2 → desiderata presto</li>
+          <li>Limite: 1 sola per bunker</li>
+
+          <li class="checklist-section-title">Personalizzazione Avanzata</li>
+          <li>Oggetti craftabili: piante, luci, quadri, tappeti, oggetti tematici</li>
+          <li>Oggetti Robux: decorazioni rare, elementi premium, musica custom</li>
+          <li>Co-op: personalizzazione condivisa — tutti vedono in real time</li>
+          <li>Principio: il giocatore deve poter fare un bunker BELLO, non solo funzionale</li>
+        </ul>
+        <div class="tbd-box">Prezzo Robux per le Terme — da definire.</div>
+      </div>
+    </div>
+
+    <div class="task-card priority-high" id="card-nuovidecoraz">
+      <div class="task-header" onclick="toggleCard('card-nuovidecoraz')">
+        <div class="task-icon-wrap">🎨</div>
+        <div class="task-title-group">
+          <div class="task-category">Contenuto</div>
+          <div class="task-title">Nuove Decorazioni & NPC Espansi</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li>Nuove decorazioni acquistabili (DevProduct ripetibile)</li>
+          <li>Nuovi NPC lavoratori (il GamePass è la stanza, non l'NPC)</li>
+          <li>Animali da salvare dalla superficie → popolano la Stanza Pet</li>
+          <li>Superstiti da salvare: danno risorse extra se portati ai Dormitori</li>
+          <li>Bonus morale NPC in co-op (Sala Relax)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== UPDATE 4+ ===================== -->
+<section class="phase-section" id="tab-update4">
+  <div class="phase-header">
+    <div class="phase-icon">👾</div>
+    <div>
+      <div class="phase-title">UPDATE 4+ — NEMICI & LORE</div>
+      <div class="phase-desc">Nuovi tipi di nemici notturni e frammenti di lore nascosti. Espande la narrativa per i player hardcore. Contenuti di profondità per i fan affezionati.</div>
+    </div>
+    <div class="phase-meta">
+      <div class="phase-time">⏱ Post mese 4</div>
+    </div>
+  </div>
+
+  <div class="tasks-grid">
+
+    <div class="task-card priority-medium" id="card-nemici2">
+      <div class="task-header" onclick="toggleCard('card-nemici2')">
+        <div class="task-icon-wrap">🧟</div>
+        <div class="task-title-group">
+          <div class="task-category">AI</div>
+          <div class="task-title">Nuovi Tipi di Nemici</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-med">Media Priorità</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li>Espansione dell'AI dei nemici notturni (oltre homing semplice)</li>
+          <li>Nuovi pattern di attacco — variare il feeling degli assalti</li>
+          <li>Boss enemy per POI speciali (es. bunker piccolo Zona 1)</li>
+          <li>Comportamenti diversi tra Zona 1, 2 e 3</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="task-card priority-medium" id="card-lore">
+      <div class="task-header" onclick="toggleCard('card-lore')">
+        <div class="task-icon-wrap">📜</div>
+        <div class="task-title-group">
+          <div class="task-category">Narrativa</div>
+          <div class="task-title">Lore & Frammenti Narrativi</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-med">Media Priorità</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li>Frammenti di lore nascosti nei POI della mappa</li>
+          <li>Diari, note, registrazioni — narrazione ambientale</li>
+          <li>Storia dell'apocalisse solare raccontata per frammenti</li>
+          <li>Obiettivo: engagement per i player hardcore</li>
+          <li>No spoiler nella UI — scoperta organica esplorando</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TBD ===================== -->
+<section class="phase-section" id="tab-tbd">
+  <div class="phase-header">
+    <div class="phase-icon">⚠</div>
+    <div>
+      <div class="phase-title">DECISIONI APERTE (TBD)</div>
+      <div class="phase-desc">Tutte le decisioni di design ancora da definire, raggruppate per area tematica. Da risolvere in fase di bilanciamento e playtest.</div>
+    </div>
+  </div>
+
+  <div class="tasks-grid">
+
+    <div class="task-card priority-critical" id="card-tbd-balance">
+      <div class="task-header" onclick="toggleCard('card-tbd-balance')">
+        <div class="task-icon-wrap">⚖</div>
+        <div class="task-title-group">
+          <div class="task-category">Bilanciamento</div>
+          <div class="task-title">Numeri & Costi — TBD</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-crit">Bloccante</span>
+        <span class="badge badge-tbd">Da definire</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li>Costo in materiali per ogni singola ricetta di crafting (eccetto Stivali Termici)</li>
+          <li>Timer esatti di costruzione per ogni stanza con timer</li>
+          <li>Materiali richiesti per costruire ogni stanza del bunker</li>
+          <li>Numero esatto di slot che ogni Magazzino aggiunge alla Cassa</li>
+          <li>Numero slot base nei Dormitori + costo upgrade posti letto</li>
+          <li>Durata e livelli di durabilità dell'Ombrello e Ombrello Resistente</li>
+          <li>Durata del buff della Medicina potenziamento vita</li>
+          <li>Calibrazione barra calore suolo Zona 2 di notte (2.5 minuti)</li>
+          <li>Frequenza degli assalti al bunker (ogni X giorni)</li>
+          <li>Costo in Robux per le Terme</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="task-card priority-high" id="card-tbd-layout">
+      <div class="task-header" onclick="toggleCard('card-tbd-layout')">
+        <div class="task-icon-wrap">🗺</div>
+        <div class="task-title-group">
+          <div class="task-category">Layout & Struttura</div>
+          <div class="task-title">Layout Bunker & Stanze — TBD</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-high">Alta Priorità</span>
+        <span class="badge badge-tbd">Da definire</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li>Dimensione esatta stanze standard in studs (blocking per builder)</li>
+          <li>Dimensione stanze speciali grandi (doppia footprint)</li>
+          <li>Layout predefinito completo: slot e direzioni buildable per ogni posizione</li>
+          <li>Numero massimo stanze totali per run: 16 o 20 (decisione aperta)</li>
+          <li>Lista completa prerequisiti esatti per ogni stanza Tier 2 e Tier 3</li>
+          <li>Contenuto ammesso nel Vault Sicuro (non compromettere tensione run)</li>
+          <li>Materiali prodotti dalla Stanza di Scavo (vedere documento Materiali & Crafting)</li>
+          <li>Quali stanze Tier 2 richiedono Generatore vs solo consigliato</li>
+          <li>Stanza enorme nel layout: forzatamente il Vault o libera scelta?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="task-card priority-medium" id="card-tbd-coop">
+      <div class="task-header" onclick="toggleCard('card-tbd-coop')">
+        <div class="task-icon-wrap">🤝</div>
+        <div class="task-title-group">
+          <div class="task-category">Co-op</div>
+          <div class="task-title">Regole Co-op — TBD</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-med">Media Priorità</span>
+        <span class="badge badge-tbd">Da definire</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li>Se richiedere conferma di gruppo prima della demolizione stanze</li>
+          <li>Dettaglio meccanica di rianimazione tra giocatori</li>
+          <li>Gestione dell'ownership in caso di abbandono del host</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="task-card priority-medium" id="card-tbd-future">
+      <div class="task-header" onclick="toggleCard('card-tbd-future')">
+        <div class="task-icon-wrap">🔮</div>
+        <div class="task-title-group">
+          <div class="task-category">Futuro</div>
+          <div class="task-title">Decisioni Post-Launch — TBD</div>
+        </div>
+        <div class="task-expand-icon">▼</div>
+      </div>
+      <div class="task-badges">
+        <span class="badge badge-tbd">Post-launch</span>
+      </div>
+      <div class="task-body">
+        <ul class="checklist">
+          <li>Potenziale secondo piano sotterraneo del bunker</li>
+          <li>Zone con gas tossico — trigger per la Maschera antigas (dettaglio TBD)</li>
+          <li>Stanza enorme nel layout: per forza il Vault o libera scelta player?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  ☀ Solar Collapse · GDD Roadmap v1.2 · Aprile 2026 · Confidenziale — Solo uso interno
+</footer>
+
+<script>
+  // Tab switching
+  const tabs = document.querySelectorAll('.phase-tab');
+  const sections = document.querySelectorAll('.phase-section');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      tabs.forEach(t => t.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + target).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Card toggle
+  function toggleCard(id) {
+    const card = document.getElementById(id);
+    card.classList.toggle('expanded');
+  }
+</script>
+</body>
+</html>
